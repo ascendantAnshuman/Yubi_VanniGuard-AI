@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-05T16:13:46.954202+00:00",
+  "sample_dataset": "sample_data\\sample_conversations.json",
+  "sample_count": 120,
+  "execution_seconds": 3.012,
+  "throughput_calls_per_sec": 39.84,
+  "evaluation_metrics": {
+    "true_positives": 80,
+    "false_positives": 0,
+    "true_negatives": 40,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "critical_policy_recall": 1.0,
+    "critical_tp": 49,
+    "critical_fn": 0
+  },
+  "invariant_verification": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0
+  },
+  "persisted_dashboard_totals": {
+    "total_calls": 138,
+    "safe_calls": 42,
+    "flagged_calls": 92,
+    "critical_violations": 60,
+    "pending_reviews": 4,
+    "compliance_rate": 30.43
+  }
+}

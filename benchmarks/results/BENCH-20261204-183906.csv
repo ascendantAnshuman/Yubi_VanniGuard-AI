@@ -1,0 +1,5 @@
+dataset_size,worker_count,persisted_to_sqlite,seq_cps,conc_cps,duration_sec,p50_ms,p95_ms,p99_ms,error_rate,invariant_violations,precision,recall,f1_score,critical_policy_recall,memory_rss_mb
+100,4,True,1212.14,263.68,0.3792,0.713,0.905,0.923,0.0,0,1.0,1.0,1.0,1.0,55.75
+1000,4,True,1335.64,262.56,3.8086,0.729,0.901,1.04,0.0,0,1.0,1.0,1.0,1.0,65.93
+10000,4,True,1312.89,232.62,42.9881,0.75,0.964,1.208,0.0,0,1.0,1.0,1.0,1.0,163.01
+100000,4,False,1290.8,1280.66,78.0848,0.634,0.791,1.105,0.0,0,1.0,1.0,1.0,1.0,1100.77

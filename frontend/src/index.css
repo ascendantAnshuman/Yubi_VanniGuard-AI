@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --vg-bg: #F7F8FA;
+  --vg-surface: #FFFFFF;
+  --vg-surface-muted: #F1F5F9;
+  --vg-sidebar: #0B1220;
+  --vg-border: #E5E7EB;
+  --vg-text: #0F172A;
+  --vg-text-muted: #475569;
+  --vg-text-subtle: #64748B;
+  --vg-accent: #0F766E;
+  --vg-accent-text: #0F766E;
+  --vg-safe: #15803D;
+  --vg-warn: #B45309;
+  --vg-crit: #B91C1C;
+  --vg-review: #4338CA;
+}
+
+.dark {
+  --vg-bg: #080E1A;
+  --vg-surface: #0F172A;
+  --vg-surface-muted: #1E293B;
+  --vg-sidebar: #060A14;
+  --vg-border: #1E293B;
+  --vg-text: #F1F5F9;
+  --vg-text-muted: #CBD5E1;
+  --vg-text-subtle: #94A3B8;
+  --vg-accent: #0F766E;
+  --vg-accent-text: #2DD4BF;
+  --vg-safe: #4ADE80;
+  --vg-warn: #FBBF24;
+  --vg-crit: #F87171;
+  --vg-review: #A5B4FC;
+}
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+    background-color: var(--vg-bg);
+    color: var(--vg-text);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

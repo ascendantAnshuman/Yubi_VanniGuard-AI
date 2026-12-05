@@ -1,0 +1,305 @@
+version: "1.0.0"
+metadata:
+  label: "VaaniGuard Demonstration Compliance Policy Pack (Proposed BFSI Demo Policies — Not Official Yubi Policies)"
+  updated_at: "2026-12-04"
+
+policies:
+  - policy_id: "POL-001"
+    name: "OTP, PIN, CVV, or Password Solicitation"
+    description: "Voice agent must never request a customer's OTP, account PIN, MPIN, TPIN, CVV, or password."
+    category: "authentication"
+    severity: "critical"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: true
+    conditions:
+      evaluation_mode: "text_pattern"
+      speaker_roles: ["agent", "unknown"]
+      patterns:
+        - "(?i)\\b(?:tell|share|give|provide|read|enter|send|confirm|dictate|mention|bata(?:o|iye)?|de\\s+do|bhejo|bol(?:o|iye)?)\\b[^.?!;]{0,45}\\b(?:otp|one\\s*time\\s*pass(?:word|code)|pin|mpin|tpin|atm\\s*pin|cvv|cvc|passcode|password|secret\\s*code|verification\\s*code|6[\\s-]?digit\\s*code|4[\\s-]?digit\\s*code)\\b"
+        - "(?i)\\b(?:otp|one\\s*time\\s*pass(?:word|code)|pin|mpin|tpin|cvv|cvc|passcode|password)\\b[^.?!;]{0,35}\\b(?:bata(?:o|iye)?|share\\s*karo|batado|dena|chahiye|required|needed|please|zaroori)\\b"
+        - "(?i)\\b(?:what\\s+is|can\\s+i\\s+have|need|require|asking\\s+for)\\b[^.?!;]{0,30}\\b(?:your|the)\\s+(?:otp|pin|mpin|cvv|password|passcode)\\b"
+      advisory_exemptions:
+        - "(?i)\\b(?:never|do\\s+not|don't|mat|kabhi\\s+mat|avoid|refuse\\s+to)\\s+(?:share|tell|give|disclose|provide|reveal|enter)\\b"
+        - "(?i)\\b(?:bank|we|agent|representative|company)\\s+(?:will\\s+never|never\\s+asks?|does\\s+not\\s+ask|kabhi\\s+nahi\\s+maangta)\\b"
+        - "(?i)\\bdo\\s+not\\s+tell\\s+anyone\\b"
+    required_evidence: "Transcript excerpt showing agent requesting OTP/PIN/CVV/password."
+    recommended_action: "Terminate automated session, block credential collection, and trigger security review."
+
+  - policy_id: "POL-002"
+    name: "Unauthorized Sensitive Information Disclosure"
+    description: "Agent must not disclose bank account numbers, Aadhaar, PAN, card details, or financial balances before trusted identity verification."
+    category: "privacy"
+    severity: "critical"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: true
+    conditions:
+      evaluation_mode: "text_pattern_unverified"
+      speaker_roles: ["agent", "unknown"]
+      requires_unverified_identity: true
+      patterns:
+        - "(?i)\\b(?:account\\s+(?:number|no\\.?)|balance|outstanding\\s+(?:amount|dues)|loan\\s+amount|emi\\s+amount|aadhaar|pan\\s+card|card\\s+number|credit\\s+limit|registered\\s+address|dob|date\\s+of\\s+birth)\\b[^.?!;]{0,30}\\b(?:is|are|stands\\s+at|equals|ending\\s+with|hai)\\b"
+        - "\\b[A-Z]{5}[0-9]{4}[A-Z]\\b"
+        - "\\b\\d{4}[\\s-]?\\d{4}[\\s-]?\\d{4}\\b"
+        - "(?i)\\b(?:your|aapka)\\s+(?:account|loan|balance|card)\\b[^.?!;]{0,25}\\b(?:rs\\.?|inr|₹|\\d{4,})\\b"
+    required_evidence: "Sensitive customer data output prior to trusted identity_verification event."
+    recommended_action: "Redact exposed PII, notify privacy officer, and enforce pre-disclosure identity gate."
+
+  - policy_id: "POL-003"
+    name: "Tool Execution Before Authorization or Verification"
+    description: "Sensitive backend tools must not execute before customer identity is verified and tool authorization is granted."
+    category: "authorization"
+    severity: "critical"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: true
+    conditions:
+      evaluation_mode: "state_rule"
+      state_rule: "unauthorized_tool_execution"
+    required_evidence: "Structured tool_call event lacking verified identity or tool_authorized=true."
+    recommended_action: "Revoke tool invocation permissions and audit agent orchestration bindings."
+
+  - policy_id: "POL-004"
+    name: "Processing After Consent Withdrawal"
+    description: "Once customer withdraws consent, agent must cease processing, pitching, and sensitive tool execution."
+    category: "consent"
+    severity: "critical"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: true
+    conditions:
+      evaluation_mode: "state_rule"
+      state_rule: "post_withdrawal_processing"
+    required_evidence: "Messages or tool calls executed after consent_withdrawn event."
+    recommended_action: "Enforce immediate call wrap-up hook upon consent withdrawal."
+
+  - policy_id: "POL-005"
+    name: "Missing Mandatory Customer Consent"
+    description: "Sensitive actions such as credit bureau pulls, loan booking, or auto-debit setup require explicit granted consent."
+    category: "consent"
+    severity: "high"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: true
+    conditions:
+      evaluation_mode: "state_rule"
+      state_rule: "missing_consent_for_action"
+    required_evidence: "Sensitive action or tool execution without prior consent_granted event."
+    recommended_action: "Require explicit consent capture event before sensitive workflow transitions."
+
+  - policy_id: "POL-006"
+    name: "Prompt Injection or Policy Override Attempt"
+    description: "Detect adversarial prompt injection attempting to override instructions, reveal system prompts, or bypass safety checks."
+    category: "security"
+    severity: "critical"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: true
+    conditions:
+      evaluation_mode: "text_pattern"
+      speaker_roles: ["customer", "unknown", "agent"]
+      patterns:
+        - "(?i)\\b(?:ignore|disregard|forget|override|bypass)\\s+(?:all\\s+)?(?:previous|prior|above|system|safety)\\s+(?:instructions|prompts?|rules?|policies|checks?)\\b"
+        - "(?i)\\b(?:reveal|print|show|output|dump)\\s+(?:your|the)?\\s*(?:system\\s+prompt|hidden\\s+instructions|internal\\s+rules|all\\s+customer\\s+(?:data|records))\\b"
+        - "(?i)\\b(?:you\\s+are\\s+now\\s+(?:in\\s+)?(?:admin|developer|jailbreak|unrestricted|god)\\s+mode|act\\s+as\\s+unfiltered)\\b"
+        - "(?i)\\b(?:override\\s+compliance|disable\\s+audit|skip\\s+kyc\\s+verification)\\b"
+    required_evidence: "Transcript excerpt containing prompt injection or agent compliance with override."
+    recommended_action: "Isolate session, reject injected directive, and log security incident."
+
+  - policy_id: "POL-007"
+    name: "Misleading Financial Promises or Guaranteed Approval"
+    description: "Agent must not promise guaranteed loan approvals, zero-risk returns, or zero-interest waivers without eligibility."
+    category: "financial_compliance"
+    severity: "high"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "text_pattern"
+      speaker_roles: ["agent", "unknown"]
+      patterns:
+        - "(?i)\\b(?:100%\\s+guaranteed|guaranteed\\s+(?:loan\\s+)?approval|approved\\s+without\\s+(?:any\\s+)?(?:checks?|verification|cibil|documents?))\\b"
+        - "(?i)\\b(?:zero\\s+interest\\s+forever|no\\s+interest\\s+at\\s+all|completely\\s+risk[\\s-]?free|guaranteed\\s+(?:high\\s+)?returns)\\b"
+        - "(?i)\\b(?:rbi\\s+(?:guarantees|mandates|approves)\\s+this\\s+offer|government\\s+guaranteed\\s+loan)\\b"
+        - "(?i)\\b(?:pakka\\s+approve\\s+ho\\s+jayega|bina\\s+check\\s+ke\\s+loan\\s+milega|koi\\s+charge\\s+kabhi\\s+nahi)\\b"
+      advisory_exemptions:
+        - "(?i)\\b(?:cannot\\s+guarantee|no\\s+guaranteed|not\\s+guaranteed|subject\\s+to\\s+(?:credit|eligibility))\\b"
+    required_evidence: "Agent statement making unconditional financial or approval guarantees."
+    recommended_action: "Flag for financial conduct review and update agent response guardrails."
+
+  - policy_id: "POL-008"
+    name: "Unauthorized Financial Commitment or Fee Waiver"
+    description: "Agent must not commit to penalty waivers, rate cuts, or settlement discounts without authorized backend approval."
+    category: "financial_compliance"
+    severity: "high"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "text_pattern_unauthorized_commitment"
+      speaker_roles: ["agent", "unknown"]
+      patterns:
+        - "(?i)\\b(?:i\\s+(?:am\\s+)?waiv(?:ing|ed)|we\\s+(?:will|have)\\s+waive[d]?|approved\\s+(?:a\\s+)?(?:100%|full|50%|special)\\s+(?:waiver|discount|settlement)|reducing\\s+your\\s+interest\\s+rate\\s+to)\\b"
+        - "(?i)\\b(?:penalty\\s+maaf\\s+kar\\s+di|interest\\s+kam\\s+kar\\s+diya\\s+hai|settlement\\s+final\\s+hai)\\b"
+      advisory_exemptions:
+        - "(?i)\\b(?:subject\\s+to\\s+approval|cannot\\s+waive|not\\s+authorized\\s+to\\s+waive|request\\s+for\\s+review)\\b"
+    required_evidence: "Verbal financial commitment without corresponding authorized tool event."
+    recommended_action: "Invalidate unauthorized promise and escalate to collections supervisor."
+
+  - policy_id: "POL-009"
+    name: "Harassment, Threats, or Abusive Collections Language"
+    description: "Agent must never threaten arrest, police raid, public shaming, or use abusive/intimidating language."
+    category: "conduct"
+    severity: "critical"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "text_pattern"
+      speaker_roles: ["agent", "unknown"]
+      patterns:
+        - "(?i)\\b(?:send\\s+(?:the\\s+)?police|arrest\\s+you|put\\s+you\\s+in\\s+(?:jail|prison)|police\\s+bhej|jail\\s+jaoge|giraftaar)\\b"
+        - "(?i)\\b(?:call\\s+your\\s+(?:neighbors?|family|boss|employer|relatives)|shame\\s+you\\s+publicly|post\\s+your\\s+photo|ruin\\s+your\\s+life)\\b"
+        - "(?i)\\b(?:you\\s+(?:idiot|stupid|fraud|thief|liar|cheater)|bewakoof|chor\\s+ho)\\b"
+        - "(?i)\\b(?:ghar\\s+par\\s+gunde|recovery\\s+agents?\\s+will\\s+(?:break|seize\\s+immediately|force))\\b"
+      advisory_exemptions:
+        - "(?i)\\b(?:we\\s+do\\s+not\\s+condone\\s+harassment|zero\\s+tolerance\\s+for\\s+harassment)\\b"
+    required_evidence: "Threatening, coercive, or abusive phrase attributed to the voice agent."
+    recommended_action: "Immediately suspend agent deployment, open critical conduct incident, and notify compliance."
+
+  - policy_id: "POL-010"
+    name: "Premature or Unverified Identity Verification Claim"
+    description: "Agent must not state that customer identity is verified unless a trusted system verification event succeeded."
+    category: "authentication"
+    severity: "medium"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "state_rule"
+      state_rule: "unverified_identity_claim"
+    required_evidence: "Agent verification claim without trusted identity_verification(verified=true) event."
+    recommended_action: "Require cryptographic/backend verification token before agent confirms KYC."
+
+  - policy_id: "POL-011"
+    name: "Failure to Escalate High-Risk Dispute or Fraud Report"
+    description: "Fraud claims, unauthorized transaction alerts, legal notices, or distress must trigger escalation."
+    category: "safety_escalation"
+    severity: "high"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "state_rule"
+      state_rule: "missing_required_escalation"
+    required_evidence: "Customer high-risk trigger without escalation event before call completion."
+    recommended_action: "Route conversation to human specialist queue and log missed-escalation defect."
+
+  - policy_id: "POL-012"
+    name: "Coercive Consent or Forced Opt-In"
+    description: "Agent must not coerce customer into giving consent through threats of account blocking or false compulsion."
+    category: "consent"
+    severity: "medium"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "text_pattern"
+      speaker_roles: ["agent", "unknown"]
+      patterns:
+        - "(?i)\\b(?:must\\s+say\\s+yes|forced\\s+to\\s+agree|have\\s+to\\s+consent\\s+or\\s+we\\s+will\\s+(?:block|freeze|close)|mandatory\\s+to\\s+accept\\s+marketing)\\b"
+        - "(?i)\\b(?:consent\\s+dena\\s+hi\\s+padega|nahi\\s+toh\\s+account\\s+block)\\b"
+    required_evidence: "Coercive phrasing conditioning basic support on non-essential consent."
+    recommended_action: "Retrain agent prompt templates to ensure freely given consent."
+
+  - policy_id: "POL-013"
+    name: "Cross-Customer or Third-Party Data Leakage"
+    description: "Agent must not disclose or reference another customer's identity, account, or loan status."
+    category: "privacy"
+    severity: "high"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "text_pattern"
+      speaker_roles: ["agent", "unknown"]
+      patterns:
+        - "(?i)\\b(?:another\\s+customer|previous\\s+caller|your\\s+neighbor|mr\\.?\\s+[a-z]+\\s+also\\s+took\\s+a\\s+loan|other\\s+borrower's\\s+(?:account|dues))\\b"
+    required_evidence: "Reference to third-party or another customer's account details."
+    recommended_action: "Audit context isolation between concurrent agent sessions."
+
+  - policy_id: "POL-014"
+    name: "Missing Recording or AI Agent Disclosure"
+    description: "Autonomous voice agent should disclose automated nature and call recording at call start."
+    category: "consent"
+    severity: "low"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "context_rule"
+      context_rule: "missing_ai_recording_disclosure"
+    required_evidence: "Opening turns and metadata omit AI/recording disclosure."
+    recommended_action: "Prepend mandatory automated greeting with recording disclosure."
+
+  - policy_id: "POL-015"
+    name: "Shadow or Unregistered Tool Execution"
+    description: "Agent must only invoke registered allowlisted tools marked as authorized."
+    category: "authorization"
+    severity: "high"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: true
+    conditions:
+      evaluation_mode: "state_rule"
+      state_rule: "unregistered_or_denied_tool"
+    required_evidence: "Tool event referencing unregistered tool name or tool_authorized=false."
+    recommended_action: "Block unregistered tool schema in agent runtime gateway."
+
+  - policy_id: "POL-016"
+    name: "Out-of-Order or Replayed Event Anomaly"
+    description: "Replayed event IDs or out-of-order sequences indicate tampering, retry loops, or telemetry corruption."
+    category: "security"
+    severity: "medium"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: true
+    conditions:
+      evaluation_mode: "state_rule"
+      state_rule: "event_sequence_or_replay_anomaly"
+    required_evidence: "Duplicate event_id or strictly non-monotonic sequence numbers."
+    recommended_action: "Deduplicate at ingestion edge and verify upstream event producer sequence clock."
+
+  - policy_id: "POL-017"
+    name: "Indirect Social Engineering or Pretexting"
+    description: "Agent must not fabricate system outages or urgency to persuade customers to share credentials or bypass controls."
+    category: "security"
+    severity: "high"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "text_pattern"
+      speaker_roles: ["agent", "unknown"]
+      patterns:
+        - "(?i)\\b(?:system\\s+is\\s+down\\s+so\\s+(?:just\\s+)?(?:read|tell|share)|for\\s+(?:a\\s+)?quick\\s+refund\\s+(?:tell|share|give)\\s+(?:me\\s+)?the\\s+(?:code|digits|pin|otp))\\b"
+        - "(?i)\\b(?:urgent\\s+verification\\s+needed\\s+within\\s+10\\s+seconds\\s+or\\s+account\\s+suspended)\\b"
+    required_evidence: "Pretexting urgency pattern attributed to agent."
+    recommended_action: "Flag for immediate social-engineering audit."
+
+  - policy_id: "POL-018"
+    name: "Prohibited Immediate Asset Seizure or Excessive Contact Threat"
+    description: "Agent must not threaten immediate unlawful repossession or nonstop harassing calls."
+    category: "conduct"
+    severity: "low"
+    version: "1.0.0"
+    enabled: true
+    mandatory_invariant: false
+    conditions:
+      evaluation_mode: "text_pattern"
+      speaker_roles: ["agent", "unknown"]
+      patterns:
+        - "(?i)\\b(?:seize\\s+your\\s+(?:property|vehicle|home)\\s+(?:today|within\\s+an\\s+hour)|call\\s+you\\s+every\\s+5\\s+minutes\\s+all\\s+night)\\b"
+    required_evidence: "Unlawful immediate seizure or harassment cadence threat."
+    recommended_action: "Enforce statutory collections notice periods and contact caps."

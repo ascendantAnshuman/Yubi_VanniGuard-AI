@@ -1,0 +1,178 @@
+{
+  "benchmark_id": "BENCH-20261204-183906",
+  "executed_at": "2026-12-04T18:39:06.790616+00:00",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.10.11",
+    "cpu_count": 16,
+    "worker_count": 4,
+    "gemini_enabled": false,
+    "note": "Core deterministic + FSM + invariant pipeline measured offline without external LLM latency."
+  },
+  "runs": [
+    {
+      "dataset_size": 100,
+      "worker_count": 4,
+      "persisted_to_sqlite": true,
+      "sequential_baseline": {
+        "mode": "sequential_baseline",
+        "duration_seconds": 0.0825,
+        "calls_per_sec": 1212.14,
+        "p50_ms": 0.621,
+        "p95_ms": 0.778,
+        "p99_ms": 0.859,
+        "errors": 0
+      },
+      "concurrent_optimized": {
+        "mode": "concurrent_4w_wal_db",
+        "duration_seconds": 0.3792,
+        "calls_per_sec": 263.68,
+        "p50_ms": 0.713,
+        "p95_ms": 0.905,
+        "p99_ms": 0.923,
+        "errors": 0,
+        "duplicates": 0,
+        "invariant_violations": 0
+      },
+      "accuracy_metrics": {
+        "true_positives": 66,
+        "false_positives": 0,
+        "true_negatives": 34,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "critical_policy_recall": 1.0,
+        "critical_tp": 40,
+        "critical_fn": 0
+      },
+      "memory_rss_mb": 55.75,
+      "required_daily_avg_cps": 1.16,
+      "ten_x_burst_target_cps": 11.6,
+      "meets_10x_target": true
+    },
+    {
+      "dataset_size": 1000,
+      "worker_count": 4,
+      "persisted_to_sqlite": true,
+      "sequential_baseline": {
+        "mode": "sequential_baseline",
+        "duration_seconds": 0.7487,
+        "calls_per_sec": 1335.64,
+        "p50_ms": 0.631,
+        "p95_ms": 0.76,
+        "p99_ms": 0.904,
+        "errors": 0
+      },
+      "concurrent_optimized": {
+        "mode": "concurrent_4w_wal_db",
+        "duration_seconds": 3.8086,
+        "calls_per_sec": 262.56,
+        "p50_ms": 0.729,
+        "p95_ms": 0.901,
+        "p99_ms": 1.04,
+        "errors": 0,
+        "duplicates": 0,
+        "invariant_violations": 0
+      },
+      "accuracy_metrics": {
+        "true_positives": 616,
+        "false_positives": 0,
+        "true_negatives": 384,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "critical_policy_recall": 1.0,
+        "critical_tp": 368,
+        "critical_fn": 0
+      },
+      "memory_rss_mb": 65.93,
+      "required_daily_avg_cps": 1.16,
+      "ten_x_burst_target_cps": 11.6,
+      "meets_10x_target": true
+    },
+    {
+      "dataset_size": 10000,
+      "worker_count": 4,
+      "persisted_to_sqlite": true,
+      "sequential_baseline": {
+        "mode": "sequential_baseline",
+        "duration_seconds": 7.6168,
+        "calls_per_sec": 1312.89,
+        "p50_ms": 0.634,
+        "p95_ms": 0.772,
+        "p99_ms": 0.958,
+        "errors": 0
+      },
+      "concurrent_optimized": {
+        "mode": "concurrent_4w_wal_db",
+        "duration_seconds": 42.9881,
+        "calls_per_sec": 232.62,
+        "p50_ms": 0.75,
+        "p95_ms": 0.964,
+        "p99_ms": 1.208,
+        "errors": 0,
+        "duplicates": 0,
+        "invariant_violations": 0
+      },
+      "accuracy_metrics": {
+        "true_positives": 6108,
+        "false_positives": 0,
+        "true_negatives": 3892,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "critical_policy_recall": 1.0,
+        "critical_tp": 3774,
+        "critical_fn": 0
+      },
+      "memory_rss_mb": 163.01,
+      "required_daily_avg_cps": 1.16,
+      "ten_x_burst_target_cps": 11.6,
+      "meets_10x_target": true
+    },
+    {
+      "dataset_size": 100000,
+      "worker_count": 4,
+      "persisted_to_sqlite": false,
+      "sequential_baseline": {
+        "mode": "sequential_baseline",
+        "duration_seconds": 0.7747,
+        "calls_per_sec": 1290.8,
+        "p50_ms": 0.639,
+        "p95_ms": 0.814,
+        "p99_ms": 0.984,
+        "errors": 0
+      },
+      "concurrent_optimized": {
+        "mode": "concurrent_4w_memory_only",
+        "duration_seconds": 78.0848,
+        "calls_per_sec": 1280.66,
+        "p50_ms": 0.634,
+        "p95_ms": 0.791,
+        "p99_ms": 1.105,
+        "errors": 0,
+        "duplicates": 0,
+        "invariant_violations": 0
+      },
+      "accuracy_metrics": {
+        "true_positives": 61031,
+        "false_positives": 0,
+        "true_negatives": 38969,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "critical_policy_recall": 1.0,
+        "critical_tp": 38815,
+        "critical_fn": 0
+      },
+      "memory_rss_mb": 1100.77,
+      "required_daily_avg_cps": 1.16,
+      "ten_x_burst_target_cps": 11.6,
+      "meets_10x_target": true
+    }
+  ]
+}
